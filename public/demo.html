@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice AI Guide · Design review</title>
+<style>
+  :root { --teal:#346C73; --olive:#8EA637; --gold:#F2B705; --surface:#F5F7ED; --ink:#222; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#fff; line-height:1.55; }
+  .note { background:#FFF6D6; border-bottom:1px solid rgba(242,183,5,.5); padding:8px 20px; font-size:13px; text-align:center; }
+  nav { display:flex; gap:22px; align-items:center; padding:18px 6vw; font-size:13px; font-weight:600; letter-spacing:.04em; border-bottom:1px solid #eee; position:sticky; top:0; background:#fff; z-index:5; flex-wrap:wrap; }
+  nav a { color:var(--ink); text-decoration:none; } nav .brand { font-size:18px; letter-spacing:0; margin-right:auto; color:var(--teal); }
+  section { padding:72px 6vw; } section:nth-child(even) { background:var(--surface); }
+  h1 { font-size:clamp(34px,5vw,56px); line-height:1.08; margin:0 0 16px; letter-spacing:-.02em; max-width:15ch; }
+  h2 { font-size:32px; margin:0 0 12px; } p.lead { font-size:19px; color:#444; max-width:60ch; }
+  .hero-ctas { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:28px; }
+  .ghost { height:52px; padding:0 24px; border-radius:999px; border:1.5px solid var(--teal); color:var(--teal); font-weight:700; display:inline-flex; align-items:center; text-decoration:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:24px; }
+  .card { background:#fff; border:1px solid #e7e9df; border-radius:18px; padding:22px; }
+  .card h3 { margin:0 0 6px; color:var(--teal); }
+  .stats { display:flex; gap:40px; flex-wrap:wrap; margin-top:24px; } .stats b { display:block; font-size:30px; color:var(--teal); }
+  footer { padding:40px 6vw 120px; font-size:13px; color:#666; }
+</style>
+</head>
+<body>
+<div class="note">Design review page. It mirrors the structure of voiceai.ekstep.org so the assistant can be reviewed in context; it is not the real website.</div>
+<nav>
+  <span class="brand">EkStep · Voice AI</span>
+  <a href="#carouselExampleIndicators">HOME</a><a href="#stories">STORIES</a><a href="#deployments">USE CASES</a><a href="#infrastructure">INFRASTRUCTURE</a>
+  <a href="#partners">PARTNERS</a><a href="#programmes">PROGRAMMES</a><a href="#resources">RESOURCES</a><a href="#joinus">JOIN US</a>
+</nav>
+
+<section id="carouselExampleIndicators">
+  <h1>Voice AI for every Indian language</h1>
+  <p class="lead">What stalls adoption is a lack of clarity on what has already been built, where it failed, what it costs end to end and how to restart without rebuilding from scratch.</p>
+  <div class="hero-ctas">
+    <voice-ai-cta variant="hero"></voice-ai-cta>
+    <a class="ghost" href="#deployments">Explore deployments</a>
+  </div>
+  <div class="stats"><div><b>25+</b>citizen-facing deployments</div><div><b>1000+</b>community members</div><div><b>&lt;₹1/min</b>full stack cost benchmark</div></div>
+</section>
+
+<section id="stories" data-vai-section="stories">
+  <h2>Our Stories</h2>
+  <div class="grid"><div class="card" data-vai-story="bhili"><h3>The Bhili story</h3><p>Building voice and language AI for low-resource languages.</p></div></div>
+</section>
+
+<section id="deployments" data-vai-section="deployments">
+  <h2>Use Case Deployments</h2>
+  <div class="grid">
+    <div class="card" data-vai-story="mahavistaar"><h3>MahaVISTAAR</h3><p>Launched in May 2025 by the Government of Maharashtra with EkStep Foundation.</p></div>
+    <div class="card" data-vai-story="sarlaben"><h3>Sarlaben</h3><p>AMUL's advisory assistant for 3.6 million dairy farmers in Gujarat.</p></div>
+    <div class="card" data-vai-story="bluedots"><h3>BlueDots</h3><p>Making local job markets discoverable with Voice AI.</p></div>
+  </div>
+</section>
+
+<section id="infrastructure"><h2>Open Infrastructure</h2><p class="lead">VoicERA: an open-source, end-to-end Voice AI infrastructure for population-scale deployments.</p></section>
+<section id="partners"><h2>Partner Ecosystem</h2><p class="lead">Sarvam, AI4Bharat, BHASHINI, COSS, IIIT Bengaluru, Raya, VocalLabs, Samora.ai.</p></section>
+<section id="programmes"><h2>Programmes</h2><div class="grid"><div class="card"><h3>Listen At Scale</h3><p>7.4 million Voice AI minutes, ~5 million citizens, 20 organisations.</p></div><div class="card"><h3>Impact At Scale</h3><p>100 days, under ₹1 per minute end to end.</p></div></div></section>
+<section id="resources"><h2>Resources</h2><p class="lead">Guides, starter kits and learnings from real projects.</p></section>
+<section id="joinus">
+  <h2>Join Us</h2>
+  <p class="lead">Be part of building Voice AI for real-world use.</p>
+  <div class="hero-ctas"><voice-ai-cta variant="joinus"></voice-ai-cta><a class="ghost" href="mailto:voice@ekstep.org">voice@ekstep.org</a></div>
+</section>
+<footer>© EkStep Foundation (2026). Demo page.</footer>
+
+<!-- The only line the real website needs (plus the two CTA tags above): -->
+<script src="/voice-ai-guide.js" defer></script>
+</body>
+</html>

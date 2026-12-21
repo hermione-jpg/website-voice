@@ -1,0 +1,12 @@
+---
+description: EkStep Voice AI Guide project conventions
+alwaysApply: true
+---
+- Zero runtime dependencies. Do not add npm packages without a strong reason.
+- `public/voice-ai-guide.js` is a single self-contained embeddable script (Shadow DOM). Keep it framework-free.
+- `api/*.js` are Vercel functions using Web-standard handlers (`export const POST = ...`). Shared code lives in `lib/`.
+- Never expose SARVAM_API_KEY to the browser. All provider calls go through `lib/providers/`.
+- The assistant may only state facts present in `lib/knowledge.js` and may only trigger actions listed in `lib/actions.js`.
+- Never simulate audio activity or present mock responses as live voice. The mock in `test/` is for automated tests only.
+- No em-dashes in user-facing text.
+- Run `npm test` after changes; run `test/e2e.py` for UI or pipeline changes (see docs/TESTING.md).

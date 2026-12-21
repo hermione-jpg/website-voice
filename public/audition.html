@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice AI Guide · Voice audition</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#222;line-height:1.5}
+  h1{margin-bottom:4px} .muted{color:#5B6166}
+  label{display:block;font-weight:600;margin:14px 0 6px} select,textarea,input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #ccc;width:100%}
+  textarea{min-height:90px} .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  button{font:inherit;font-weight:700;height:44px;padding:0 20px;border:0;border-radius:999px;color:#fff;background:linear-gradient(110deg,#346C73 0%,#8EA637 100%);cursor:pointer;margin-top:16px}
+  .note{background:#F5F7ED;border-radius:12px;padding:12px 14px;margin-top:18px;font-size:14px}
+  #log{font:12px ui-monospace,monospace;white-space:pre-wrap;color:#5B6166}
+</style>
+</head>
+<body>
+<h1>Voice audition</h1>
+<p class="muted">Compare Sarvam Bulbul voices with EkStep vocabulary before choosing <code>SARVAM_TTS_SPEAKER</code>. Uses the live API, so each play spends a few credits.</p>
+<p class="note">The server's configured voice is used for synthesis. To audition another voice, change <code>SARVAM_TTS_SPEAKER</code> (and optionally <code>SARVAM_TTS_MODEL=bulbul:v4-flash</code>) in Vercel, redeploy, and replay. Shortlist from the Sarvam voice samples page first, then confirm here with the sentences below. Prioritise natural pronunciation, comfortable pace and code-mixed speech; avoid IVR, advert or newsreader styles.</p>
+<div class="row">
+  <div><label for="lang">Language</label><select id="lang"></select></div>
+  <div><label for="preset">Test sentence</label><select id="preset"></select></div>
+  <div><label>Current voice</label><input id="voice" readonly></div>
+</div>
+<label for="text">Text</label>
+<textarea id="text"></textarea>
+<button id="play" type="button">Play</button>
+<p id="log"></p>
+<script>
+const PRESETS = {
+  'en-IN': ["Hi! I'm EkStep's Voice AI guide. What would you like to know about us?", 'VoicERA is open infrastructure built with AI4Bharat. MahaVISTAAR, Sarlaben and BlueDots are real deployments.'],
+  'hi-IN': ['नमस्ते! मैं EkStep की Voice AI गाइड हूँ। आप हमारे बारे में क्या जानना चाहेंगे?', 'MahaVISTAAR से farmers अपनी भाषा में फसल और योजनाओं की जानकारी लेते हैं, और Sarlaben dairy farmers की मदद करती है।'],
+  'mr-IN': ['नमस्कार! मी EkStep ची Voice AI मार्गदर्शक आहे.', 'MahaVISTAAR मुळे शेतकऱ्यांना त्यांच्या भाषेत सल्ला मिळतो.'],
+  'gu-IN': ['નમસ્તે! હું EkStep ની Voice AI માર્ગદર્શક છું.', 'Sarlaben ગુજરાતના 36 લાખ ડેરી ખેડૂતોને મદદ કરે છે.'],
+  'kn-IN': ['ನಮಸ್ಕಾರ! ನಾನು EkStep ನ Voice AI ಮಾರ್ಗದರ್ಶಿ.'], 'ta-IN': ['வணக்கம்! நான் EkStep-இன் Voice AI வழிகாட்டி.'],
+  'te-IN': ['నమస్కారం! నేను EkStep యొక్క Voice AI గైడ్‌ని.'], 'bn-IN': ['নমস্কার! আমি EkStep-এর Voice AI গাইড।'],
+  'ml-IN': ['നമസ്കാരം! ഞാൻ EkStep-ന്റെ Voice AI ഗൈഡ് ആണ്.'], 'pa-IN': ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ EkStep ਦੀ Voice AI ਗਾਈਡ ਹਾਂ।'], 'od-IN': ['ନମସ୍କାର! ମୁଁ EkStep ର Voice AI ଗାଇଡ୍।'],
+};
+const $ = (s) => document.querySelector(s);
+const log = (m) => ($('#log').textContent = m);
+let token = null, ctx = null;
+fetch('/api/health').then((r) => r.json()).then((h) => {
+  $('#voice').value = `${h.models.tts} · ${h.models.speaker}`;
+  h.languages.forEach((l) => $('#lang').add(new Option(`${l.native} (${l.name})`, l.code)));
+  fillPresets();
+  if (h.mode !== 'live') log('Service mode: ' + h.mode + '. Configure SARVAM_API_KEY to audition voices.');
+});
+function fillPresets() {
+  const p = $('#preset'); p.innerHTML = '';
+  (PRESETS[$('#lang').value] || []).forEach((t, i) => p.add(new Option('Sentence ' + (i + 1), t)));
+  $('#text').value = p.value || '';
+}
+$('#lang').onchange = fillPresets; $('#preset').onchange = () => ($('#text').value = $('#preset').value);
+$('#play').onclick = async () => {
+  try {
+    ctx = ctx || new AudioContext();
+    if (!token) {
+      const s = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json());
+      if (!s.token) throw new Error(s.message || 'No session');
+      token = s.token;
+    }
+    const t0 = performance.now();
+    const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ text: $('#text').value, lang: $('#lang').value }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); if (r.status === 401) token = null; throw new Error(j.message || r.status); }
+    const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+    log(`Synthesised in ${Math.round(performance.now() - t0)} ms · ${buf.duration.toFixed(1)} s of audio`);
+  } catch (e) { log('Error: ' + e.message); }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/sync-knowledge.mjs || true",
+  "outputDirectory": "public",
+  "regions": ["bom1"],
+  "functions": {
+    "api/chat.js": { "maxDuration": 30 },
+    "api/tts.js": { "maxDuration": 30 },
+    "api/stt.js": { "maxDuration": 30 }
+  },
+  "headers": [
+    {
+      "source": "/voice-ai-guide.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, stale-while-revalidate=86400" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "microphone=(self)" }
+      ]
+    }
+  ]
+}
